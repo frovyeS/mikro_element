@@ -1,34 +1,32 @@
 # Mikro Element
 
-React + Vite tabanlı periyodik tablo keşif uygulaması.
+118 elementlik, mobil ve masaüstü için tasarlanmış periyodik tablo uygulaması. React + Vite ile yazıldı; GitHub Pages'e otomatik yayınlanır.
+
+## Özellikler
+
+- Tablo, liste ve karşılaştırma görünümleri (mobilde alt sekme çubuğu, masaüstünde üst menü)
+- Arama: ad, sembol, atom numarası veya kategori (Türkçe karakterlerden bağımsız). `/` tuşu aramaya odaklanır
+- Renklendirme: kategori, elektron bloğu, fiziksel hâl, elektronegatiflik, atom kütlesi, erime noktası, yoğunluk
+- Kategori, blok ve hâl filtreleri
+- Element ayrıntısı: kütle, grup, periyot, erime/kaynama noktası, yoğunluk, elektronegatiflik, keşif yılı, elektron dizilimi ve Bohr modeli
+- En fazla 5 elementi yan yana karşılaştırma; CSV indirme ve panoya kopyalama
+- Açık, koyu ve sistem teması; °C / K / °F birimi; kompakt tablo (ayarlar menüsünden)
+- Klavye: ok tuşlarıyla tabloda gezinme, `Esc` ile kapatma
+- Çevrimdışı çalışabilir (hizmet çalışanı) ve ana ekrana eklenebilir
 
 ## GitHub Pages yayını
 
-Bu proje ham JSX/React kaynak kodu içerdiği için `main / (root)` üzerinden doğrudan yayınlanamaz. GitHub Actions, projeyi Vite ile derler ve yalnızca derlenmiş `dist/` klasörünü GitHub Pages'e gönderir.
+1. ZIP'i çıkarın ve içindeki **tüm dosya ve klasörleri** (`.github`, `public`, `src` dahil) GitHub deposunun ana dizinine yükleyin.
+2. **Settings → Pages → Build and deployment → Source** bölümünde **GitHub Actions** seçin.
+3. **Actions** sekmesinde "Deploy Mikro Element to GitHub Pages" iş akışının yeşil tik almasını bekleyin.
 
-1. Bu yama içindeki dosyaları, depodaki aynı yolların üzerine ekleyin/güncelleyin.
-2. GitHub'da **Settings → Pages → Build and deployment → Source** bölümünden **GitHub Actions** seçin.
-3. Değişiklikleri varsayılan dala commit edin.
-4. **Actions** sekmesinde **Deploy Mikro Element to GitHub Pages** iş akışının başarılı olmasını bekleyin.
-
-`package.json`, `src/style.css` ve diğer uygulama dosyaları korunmalıdır. `src/main.jsx` dosyası bu yamadaki düzeltilmiş sürümle değiştirilmelidir.
-
-## Yerel geliştirme
+## Yerel geliştirme (isteğe bağlı)
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Özellikler
+## Veri notu
 
-- 118 elementlik tablo düzeni ve arama
-- Kategori renkleri ve filtreler
-- Element detay paneli
-- En fazla 5 elementle karşılaştırma
-- CSV dışa aktarma
-- Kompakt görünüm ve koyu tema
-
-## Veri doğruluğu / sınırlamalar
-
-Bu MVP'de element isimleri, semboller ve temel tablo konumları yer alır. Fiziksel/kimyasal nicel özellikler ve doğrulanmış elektron konfigürasyonları henüz tamamlanmamıştır. Elektron kabuğu paneli şematik gösterimdir.
+Değerler standart referans tablolarından derlenmiştir. Kararsız elementlerde atom kütlesi, en uzun ömürlü izotopun kütle numarasıdır ve köşeli parantezle gösterilir. 104 ve üzeri elementlerin dizilimi ile özellikleri büyük ölçüde teoriktir. Bilinmeyen değerler "—" olarak gösterilir. Kritik kullanımlarda IUPAC veya NIST değerlerini esas alın.

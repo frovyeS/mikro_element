@@ -1,18 +1,16 @@
-MIKRO ELEMENT — GITHUB PAGES YAMASI
+MIKRO ELEMENT - GITHUB'A YÜKLEME (terminal gerekmez)
 
-1) ZIP içeriğini çıkarın.
-2) Bu klasörün içindeki dosyaları GitHub deposunun ANA DİZİNİNE yükleyin.
-   - .github/workflows/deploy.yml dosyasının yolu tam olarak böyle olmalı.
-   - src/main.jsx dosyasının üzerine yazılmalı.
-   - vite.config.js ve index.html ana dizinde olmalı.
-3) package.json ve src/style.css dosyalarını silmeyin.
-4) GitHub > Settings > Pages > Build and deployment > Source bölümünde
-   GitHub Actions seçin.
-5) Dosyaları commit edin. Actions sekmesinde
-   "Deploy Mikro Element to GitHub Pages" iş akışı başlamalı.
-6) İş akışının iki işi de yeşil tik aldığında Pages yayına alınır.
+1) ZIP'i bilgisayarınızda çıkarın.
+2) GitHub'da deponuzu açın: Add file > Upload files.
+3) Çıkardığınız klasörün İÇİNDEKİ her şeyi sürükleyip bırakın:
+   .github, public, src klasörleri ile index.html, package.json,
+   vite.config.js, README.md, .gitignore dosyaları.
+   - Mac'te gizli klasör (.github) görünmüyorsa Cmd + Shift + . tuşlarına basın.
+   - Aynı adlı eski dosyaların üzerine yazılır, bu beklenen durumdur.
+4) "Commit changes" ile kaydedin.
+5) Settings > Pages > Build and deployment > Source: GitHub Actions seçili olmalı.
+6) Actions sekmesinde "Deploy Mikro Element to GitHub Pages" iş akışının
+   yeşil tik almasını bekleyin. Site birkaç dakika içinde yayına girer.
 
-NEDEN GITHUB ACTIONS?
-Bu proje React + Vite + JSX kullanır. Kaynak JSX dosyaları web tarayıcısında
-ham biçimde çalışmaz; önce Vite ile derlenmelidir. Actions bu derlemeyi yapar
-ve dist/ klasörünü yayınlar. main/(root) ise kaynak dosyaları olduğu gibi sunar.
+Not: Bu proje Vite ile derlenir; kaynak dosyalar doğrudan "main / root"
+olarak yayınlanamaz. Derlemeyi GitHub Actions kendisi yapar.

@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 
-// Relative asset paths make the build work both at the domain root and
-// inside a GitHub Pages project repository (/<repository>/).
+// Göreli yol (base './') sayesinde build, hem alan adının kökünde hem de
+// GitHub Pages proje adresinde (/<depo-adi>/) çalışır.
 export default defineConfig({
   base: './',
+  esbuild: { jsx: 'automatic' },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

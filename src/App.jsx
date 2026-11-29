@@ -1,16 +1,29 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Icon,Logo} from './icons.jsx';
 import Bohr from './Bohr.jsx';
+import Gallery from './Gallery.jsx';
+import PlusInfo from './PlusInfo.jsx';
+import History from './History.jsx';
+import Lab from './Lab.jsx';
+import PlanModal from './Plans.jsx';
+import {PLAN_KEYS,PLANS,has,limitFor} from './plans.js';
+import {infoOf} from './info.js';
 import {ELEMENTS,BY_Z,CATS,BLOCKS,STATES,CAT_BY,STATE_BY,METRICS,SHELL,fold,fmtNum,tempStr,massStr,densStr,enStr,yearStr,cfgText} from './data.js';
 
 const STORE='mikro-element:v2';
+const HEAD={
+  table:['Periyodik tablo','118 element. Seç, filtrele, renklendir ve karşılaştır.'],
+  list:['Periyodik tablo','118 element. Seç, filtrele, renklendir ve karşılaştır.'],
+  compare:['Karşılaştırma','Seçtiğin elementleri özellik özellik karşılaştır.'],
+  history:['Tarihçe','Periyodik sistemin yolculuğu: kim yaptı, neyi çözdü, bugüne göre neleri eksikti.'],
+  lab:['Laboratuvar','Elementlerden bileşiğe: güvenli ve yönlendirmeli sanal laboratuvar.'],
+};
 const loadState=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch{return{}}};
 const FIELD={category:'cat',block:'block',state:'state'};
 const LEGEND={category:CATS,block:BLOCKS,state:STATES};
 const COLOR_BY={category:CAT_BY,block:Object.fromEntries(BLOCKS.map(b=>[b.key,b])),state:STATE_BY};
 const MODES=[['category','Kategori'],['block','Elektron bloğu'],['state','Fiziksel hâl (20 °C)'],['en','Elektronegatiflik'],['mass','Atom kütlesi'],['mp','Erime noktası'],['rho','Yoğunluk']];
 const SORTS={z:['Atom numarası',e=>e.z],name:['İsim (A–Z)',e=>e.name],mass:['Atom kütlesi',e=>e.mass],en:['Elektronegatiflik',e=>e.en],mp:['Erime noktası',e=>e.mp],rho:['Yoğunluk',e=>e.rho]};
-const MAX_CMP=5;
 
 const passQ=(e,q)=>!q||e.key.includes(q)||e.sf===q||String(e.z)===q||(q.length>2&&e.ck.includes(q));
 const bpStr=(e,u)=>e.z===33?`${tempStr(e.bp,u)} (süblimleşir)`:tempStr(e.bp,u);
@@ -40,11 +53,11 @@ function Seg({value,onChange,options,label,block}){
   </div>;
 }
 
-function ViewSwitch({view,setView,count,variant}){
-  const items=[['table','Tablo','grid'],['list','Liste','list'],['compare','Karşılaştır','compare']];
+function ViewSwitch({view,setView,count,variant,plan}){
+  const items=[['table','Tablo','grid'],['list','Liste','list'],['compare','Karşılaştır','compare'],['history','Tarihçe','history'],['lab','Lab','flask']];
   return <nav className={variant==='tab'?'tabbar':'seg seg--top'} aria-label="Görünüm">
     {items.map(([v,t,ic])=><button key={v} type="button" aria-current={view===v?'page':undefined} onClick={()=>setView(v)}>
-      <Icon n={ic} s={variant==='tab'?22:16}/><span>{t}</span>{v==='compare'&&count>0&&<b className="badge">{count}</b>}
+      <Icon n={ic} s={variant==='tab'?22:16}/><span>{t}</span>{v==='compare'&&count>0&&<b className="badge">{count}</b>}{v==='lab'&&!has(plan,'premium')&&<i className="lockdot"><Icon n="lock" s={11}/></i>}
     </button>)}
   </nav>;
 }
@@ -62,7 +75,7 @@ function Group({title,rows}){
   return <section className="grp"><h3>{title}</h3><dl>{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>;
 }
 
-function Detail({e,unit,inCmp,onToggle,onStep,onClose}){
+function Detail({e,unit,inCmp,onToggle,onStep,onClose,plan,onUpgrade}){
   const cat=CAT_BY[e.cat];
   return <div className="detail" style={{'--c':cat.color}}>
     <div className="sheet__grab" aria-hidden="true"><span/></div>
@@ -80,7 +93,8 @@ function Detail({e,unit,inCmp,onToggle,onStep,onClose}){
     <button className={`btn btn--block ${inCmp?'btn--on':'btn--primary'}`} aria-pressed={inCmp} onClick={onToggle}>
       <Icon n={inCmp?'check':'plus'} s={17}/>{inCmp?'Karşılaştırmada':'Karşılaştırmaya ekle'}
     </button>
-    <figure className="atom">
+    <Gallery key={e.z} e={e} plan={plan} onUpgrade={onUpgrade}/>
+    <figure className="atom" data-plus={has(plan,'plus')||undefined}>
       <Bohr e={e}/>
       <ul className="shells" aria-label="Kabuklardaki elektron sayısı">{e.shells.map((n,i)=><li key={i}><span>{SHELL[i]}</span>{n}</li>)}</ul>
     </figure>
@@ -94,6 +108,7 @@ function Detail({e,unit,inCmp,onToggle,onStep,onClose}){
     <Group title="Elektronik yapı" rows={[
       ['Elektronegatiflik',enStr(e)],['Dizilim',<Cfg key="c" e={e}/>],['Tam dizilim',<Cfg key="f" e={e} full/>],
     ]}/>
+    <PlusInfo key={'p'+e.z} e={e} plan={plan} unit={unit} onUpgrade={onUpgrade}/>
     <p className="note">{e.rad?'Kararlı izotopu olmayan elementlerde kütle, en uzun ömürlü izotopun kütle numarasıdır ve köşeli parantezle gösterilir. ':''}{e.z>=104?'Bu element için dizilim ve özellikler büyük ölçüde teoriktir. ':''}Veriler standart referans tablolarından derlenmiştir; kritik kullanımlarda IUPAC veya NIST değerlerini esas alın.</p>
   </div>;
 }
@@ -108,7 +123,7 @@ function AddBox({exclude,onAdd}){
   </div>;
 }
 
-function Compare({list,unit,onRemove,onClear,onCsv,onCopy,onAdd,onOpen,goTable}){
+function Compare({list,unit,onRemove,onClear,onCsv,onCopy,onAdd,onOpen,goTable,max,plus,onUpgrade}){
   const ids=list.map(e=>e.z);
   const bar=(e,get)=>{
     const vs=list.map(get).filter(v=>v!=null);if(get(e)==null||!vs.length)return null;
@@ -119,23 +134,25 @@ function Compare({list,unit,onRemove,onClear,onCsv,onCopy,onAdd,onOpen,goTable})
     ['Kategori',e=>CAT_BY[e.cat].label],['Grup',e=>e.g??'—'],['Periyot',e=>e.p],['Blok',e=>`${e.block} bloğu`],['Hâl (20 °C)',e=>STATE_BY[e.state].label],['Keşif',yearStr],
     ['Atom kütlesi',massStr,e=>e.mass],['Elektronegatiflik',enStr,e=>e.en],['Erime noktası',e=>tempStr(e.mp,unit),e=>e.mp],['Kaynama noktası',e=>bpStr(e,unit),e=>e.bp],['Yoğunluk',densStr,e=>e.rho],
     ['Elektron dizilimi',e=><Cfg e={e}/>],
+    ...(plus?[['Keşfeden',e=>infoOf(e.z).who],['Dış kabuk elektronu',e=>e.shells[e.shells.length-1]]]:[]),
   ];
   if(!list.length)return <div className="card empty">
     <Icon n="compare" s={34}/><h2>Karşılaştırma boş</h2>
-    <p>En fazla {MAX_CMP} element ekleyip özelliklerini yan yana görebilirsin.</p>
+    <p>En fazla {max} element ekleyip özelliklerini yan yana görebilirsin.</p>
     <AddBox exclude={ids} onAdd={onAdd}/>
     <button className="btn btn--primary" onClick={goTable}><Icon n="grid" s={17}/>Tabloya git</button>
   </div>;
   return <div className="card cmpcard">
     <div className="cmpbar">
-      <div><h2>Seçilen elementler</h2><p>{list.length} / {MAX_CMP} element</p></div>
+      <div><h2>Seçilen elementler</h2><p>{list.length} / {max} element</p></div>
       <div className="cmpbar__act">
         <button className="btn" onClick={onCopy}><Icon n="copy" s={16}/>Kopyala</button>
         <button className="btn" onClick={onCsv}><Icon n="download" s={16}/>CSV indir</button>
         <button className="btn" onClick={onClear}><Icon n="trash" s={16}/>Temizle</button>
       </div>
     </div>
-    {list.length<MAX_CMP&&<AddBox exclude={ids} onAdd={onAdd}/>}
+    {!plus&&<p className="upsell"><Icon n="star" s={15}/>Plus ile 15 elemente kadar karşılaştırabilirsin. <button type="button" className="link" onClick={onUpgrade}>Planları gör</button></p>}
+    {list.length<max&&<AddBox exclude={ids} onAdd={onAdd}/>}
     <div className="cmpscroll"><table className="cmp">
       <thead><tr><td/>{list.map(e=><th key={e.z} scope="col" style={{'--c':CAT_BY[e.cat].color}}>
         <button className="cmp__head" onClick={()=>onOpen(e.z)} aria-label={`${e.name} ayrıntısını aç`}><span className="tile tile--lg">{e.sym}</span><b>{e.name}</b><small>{e.z}</small></button>
@@ -155,7 +172,9 @@ export default function App(){
   const [unit,setUnit]=useState(['C','K','F'].includes(saved.unit)?saved.unit:'C');
   const [dense,setDense]=useState(!!saved.dense);
   const [mode,setModeRaw]=useState(MODES.some(m=>m[0]===saved.mode)?saved.mode:'category');
-  const [compare,setCompare]=useState(Array.isArray(saved.compare)?saved.compare.filter(z=>BY_Z[z]).slice(0,MAX_CMP):[]);
+  const [plan,setPlanRaw]=useState(PLAN_KEYS.includes(saved.plan)?saved.plan:'free');
+  const [plansOpen,setPlansOpen]=useState(false);
+  const [compare,setCompare]=useState(Array.isArray(saved.compare)?saved.compare.filter(z=>BY_Z[z]).slice(0,limitFor(PLAN_KEYS.includes(saved.plan)?saved.plan:'free')):[]);
   const [sel,setSel]=useState(BY_Z[saved.sel]?saved.sel:6);
   const [view,setViewRaw]=useState('table');
   const [query,setQuery]=useState('');
@@ -167,7 +186,7 @@ export default function App(){
   const wide=useMedia('(min-width:1100px)');
   const refs=useRef({}),focusNext=useRef(false),searchRef=useRef(null),barRef=useRef(null);
 
-  useEffect(()=>{try{localStorage.setItem(STORE,JSON.stringify({theme,unit,dense,mode,compare,sel}))}catch{}},[theme,unit,dense,mode,compare,sel]);
+  useEffect(()=>{try{localStorage.setItem(STORE,JSON.stringify({theme,unit,dense,mode,compare,sel,plan}))}catch{}},[theme,unit,dense,mode,compare,sel,plan]);
   useEffect(()=>{
     const root=document.documentElement;
     if(theme==='system')root.removeAttribute('data-theme');else root.setAttribute('data-theme',theme);
@@ -177,7 +196,7 @@ export default function App(){
     });
   },[theme]);
   useEffect(()=>{if(wide)setSheet(false)},[wide]);
-  useEffect(()=>{document.documentElement.classList.toggle('lock',sheet&&!wide);return()=>document.documentElement.classList.remove('lock')},[sheet,wide]);
+  useEffect(()=>{document.documentElement.classList.toggle('lock',(sheet&&!wide)||plansOpen);return()=>document.documentElement.classList.remove('lock')},[sheet,wide,plansOpen]);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),2400);return()=>clearTimeout(t)},[toast]);
   useEffect(()=>{if(focusNext.current){focusNext.current=false;refs.current[sel]?.focus()}},[sel]);
   useEffect(()=>{
@@ -189,18 +208,26 @@ export default function App(){
     const f=ev=>{
       const t=ev.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT');
       if(ev.key==='/'&&!typing&&!ev.metaKey&&!ev.ctrlKey){ev.preventDefault();searchRef.current?.focus()}
-      if(ev.key==='Escape'){if(settings)setSettings(false);else if(sheet)setSheet(false)}
+      if(ev.key==='Escape'){if(plansOpen)setPlansOpen(false);else if(settings)setSettings(false);else if(sheet)setSheet(false)}
     };
     window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f);
-  },[settings,sheet]);
+  },[settings,sheet,plansOpen]);
 
   const flash=m=>setToast({m,id:Date.now()});
   const setMode=m=>{setModeRaw(m);setFilters([])};
-  const setView=v=>{setViewRaw(v);if(v==='compare')setSheet(false);window.scrollTo({top:0})};
+  const setView=v=>{setViewRaw(v);if(v!=='table'&&v!=='list')setSheet(false);window.scrollTo({top:0})};
+  const maxCmp=limitFor(plan),isPlus=has(plan,'plus');
+  const openPlans=()=>{setSettings(false);setPlansOpen(true)};
+  const setPlan=p=>{
+    setPlanRaw(p);setPlansOpen(false);
+    setCompare(c=>c.slice(0,limitFor(p)));
+    flash(`${PLANS.find(x=>x.key===p).name} planı seçildi.`);
+  };
+  const openFromHistory=z=>{setSel(z);setViewRaw('table');if(!wide)setSheet(true);window.scrollTo({top:0})};
   const pick=(z,open=true,focus=false)=>{setSel(z);if(focus)focusNext.current=true;if(open&&!wide)setSheet(true)};
   const toggleCmp=z=>{
     if(compare.includes(z)){setCompare(compare.filter(x=>x!==z));return}
-    if(compare.length>=MAX_CMP){flash(`En fazla ${MAX_CMP} element karşılaştırılabilir.`);return}
+    if(compare.length>=maxCmp){flash(isPlus?`En fazla ${maxCmp} element karşılaştırılabilir.`:`Ücretsiz planda en fazla ${maxCmp} element karşılaştırılır. Plus ile 15’e çıkar.`);return}
     setCompare([...compare,z]);flash(`${BY_Z[z].name} karşılaştırmaya eklendi.`);
   };
 
@@ -245,7 +272,7 @@ export default function App(){
   },[list,sort]);
 
   const num=v=>v==null?'':String(v).replace('.',',');
-  const COLS=[['Atom numarası',e=>e.z],['Sembol',e=>e.sym],['Element',e=>e.name],['Grup',e=>e.g??''],['Periyot',e=>e.p],['Blok',e=>e.block],['Kategori',e=>CAT_BY[e.cat].label],['Atom kütlesi (u)',e=>num(e.mass)],['Hâl (20 °C)',e=>STATE_BY[e.state].label],['Erime noktası (°C)',e=>num(e.mp)],['Kaynama noktası (°C)',e=>num(e.bp)],['Yoğunluk',e=>num(e.dens)],['Yoğunluk birimi',e=>e.dens==null?'':e.state==='g'?'g/L':'g/cm³'],['Elektronegatiflik (Pauling)',e=>num(e.en)],['Keşif',e=>e.year||'Antik çağlar'],['Elektron dizilimi',e=>cfgText(e)]];
+  const COLS=[['Atom numarası',e=>e.z],['Sembol',e=>e.sym],['Element',e=>e.name],['Grup',e=>e.g??''],['Periyot',e=>e.p],['Blok',e=>e.block],['Kategori',e=>CAT_BY[e.cat].label],['Atom kütlesi (u)',e=>num(e.mass)],['Hâl (20 °C)',e=>STATE_BY[e.state].label],['Erime noktası (°C)',e=>num(e.mp)],['Kaynama noktası (°C)',e=>num(e.bp)],['Yoğunluk',e=>num(e.dens)],['Yoğunluk birimi',e=>e.dens==null?'':e.state==='g'?'g/L':'g/cm³'],['Elektronegatiflik (Pauling)',e=>num(e.en)],['Keşif',e=>e.year||'Antik çağlar'],['Elektron dizilimi',e=>cfgText(e)],...(isPlus?[['Keşfeden',e=>infoOf(e.z).who],['İsmin kökeni',e=>infoOf(e.z).origin]]:[])];
   const exportCsv=()=>{
     const qt=s=>`"${String(s).replace(/"/g,'""')}"`;
     const csv=[COLS.map(c=>qt(c[0])).join(';'),...cmpList.map(e=>COLS.map(c=>qt(c[1](e))).join(';'))].join('\r\n');
@@ -260,19 +287,20 @@ export default function App(){
     flash(await copyText(t)?'Tablo panoya kopyalandı.':'Kopyalanamadı. Tarayıcı izni gerekebilir.');
   };
 
-  const showAside=view!=='compare';
+  const showAside=view==='table'||view==='list';
   const legend=LEGEND[mode];
   const toggleFilter=k=>setFilters(f=>f.includes(k)?f.filter(x=>x!==k):[...f,k]);
   const onSearchKey=ev=>{
     if(ev.key==='Escape'){setQuery('');ev.currentTarget.blur()}
-    if(ev.key==='Enter'&&q&&list.length){pick(list[0].z,true);setViewRaw(v=>v==='compare'?'table':v)}
+    if(ev.key==='Enter'&&q&&list.length){pick(list[0].z,true);setViewRaw(v=>v==='list'?v:'table')}
   };
 
   return <div className="app" data-dense={dense||undefined}>
     <header className="bar"><div className="bar__in">
       <div className="brand"><Logo/><div className="brand__t"><b>Mikro Element</b><span>Periyodik tablo</span></div></div>
-      <ViewSwitch view={view} setView={setView} count={compare.length}/>
+      <ViewSwitch view={view} setView={setView} count={compare.length} plan={plan}/>
       <div className="bar__r" ref={barRef}>
+        <button type="button" className="planbtn" data-plan={plan} aria-haspopup="dialog" aria-label={`Plan: ${PLANS.find(x=>x.key===plan).name}. Planları aç`} onClick={openPlans}><Icon n="star" s={15}/><span>{PLANS.find(x=>x.key===plan).name}</span></button>
         <button className="btn btn--icon" aria-label="Ayarlar" aria-expanded={settings} aria-haspopup="dialog" onClick={()=>setSettings(s=>!s)}><Icon n="sliders"/></button>
         {settings&&<Settings {...{theme,setTheme,unit,setUnit,dense,setDense}}/>}
       </div>
@@ -280,8 +308,8 @@ export default function App(){
 
     <main className="page">
       <section className="head">
-        <div><h1>{view==='compare'?'Karşılaştırma':'Periyodik tablo'}</h1><p>{view==='compare'?'Seçtiğin elementleri özellik özellik karşılaştır.':'118 element. Seç, filtrele, renklendir ve karşılaştır.'}</p></div>
-        {view!=='compare'&&<div className="controls">
+        <div><h1>{HEAD[view][0]}</h1><p>{HEAD[view][1]}</p></div>
+        {(view==='table'||view==='list')&&<div className="controls">
           <label className="search"><Icon n="search" s={17}/>
             <input ref={searchRef} type="search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={onSearchKey} placeholder="Ad, sembol veya atom numarası" aria-label="Element ara" autoComplete="off" autoCapitalize="off" spellCheck="false"/>
             {query?<button type="button" className="search__x" aria-label="Aramayı temizle" onClick={()=>{setQuery('');searchRef.current?.focus()}}><Icon n="x" s={15}/></button>:<kbd aria-hidden="true">/</kbd>}
@@ -344,20 +372,24 @@ export default function App(){
           </div>}
 
           {view==='compare'&&<Compare list={cmpList} unit={unit} onRemove={z=>setCompare(compare.filter(x=>x!==z))} onClear={()=>setCompare([])} onCsv={exportCsv} onCopy={copyCmp}
-            onAdd={toggleCmp} onOpen={z=>{setSel(z);setViewRaw('table');if(!wide)setSheet(true)}} goTable={()=>setView('table')}/>}
+            onAdd={toggleCmp} onOpen={z=>{setSel(z);setViewRaw('table');if(!wide)setSheet(true)}} goTable={()=>setView('table')} max={maxCmp} plus={isPlus} onUpgrade={openPlans}/>}
+
+          {view==='history'&&<History onOpen={openFromHistory} goTable={()=>setView('table')}/>}
+          {view==='lab'&&<Lab plan={plan} onUpgrade={openPlans}/>}
         </div>
 
         {showAside&&<>
           {!wide&&sheet&&<div className="scrim" onClick={()=>setSheet(false)}/>}
           <aside className="aside" data-open={sheet||undefined} aria-label="Element ayrıntısı">
-            <Detail e={cur} unit={unit} inCmp={compare.includes(cur.z)} onToggle={()=>toggleCmp(cur.z)} onStep={d=>pick(Math.min(118,Math.max(1,sel+d)),false)} onClose={()=>setSheet(false)}/>
+            <Detail e={cur} unit={unit} inCmp={compare.includes(cur.z)} onToggle={()=>toggleCmp(cur.z)} onStep={d=>pick(Math.min(118,Math.max(1,sel+d)),false)} onClose={()=>setSheet(false)} plan={plan} onUpgrade={openPlans}/>
           </aside>
         </>}
       </div>
       <footer className="foot">Eğitim ve keşif amaçlı bir referanstır. Sıcaklıklar 1 atmosfer basınçta verilmiştir.</footer>
     </main>
 
-    <ViewSwitch variant="tab" view={view} setView={setView} count={compare.length}/>
+    <ViewSwitch variant="tab" view={view} setView={setView} count={compare.length} plan={plan}/>
+    {plansOpen&&<PlanModal plan={plan} onPick={setPlan} onClose={()=>setPlansOpen(false)}/>}
     {toast&&<div key={toast.id} className="toast" role="status">{toast.m}</div>}
   </div>;
 }

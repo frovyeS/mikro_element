@@ -1,0 +1,24 @@
+MIKRO ELEMENT - YAMA (Planlar, Görseller, Tarihçe, Laboratuvar)
+
+KURULUM
+1) Bu ZIP'i çıkarın.
+2) İçindeki src, README.md vb. dosyaları depodaki aynı yollara sürükleyip yükleyin
+   (Add file > Upload files). Aynı adlı dosyaların üzerine yazılması beklenen durumdur.
+3) Commit edin; GitHub Actions siteyi kendiliğinden yeniden derler.
+Yeni bağımlılık yoktur, package.json değişmedi.
+
+DEĞİŞEN DOSYALAR : src/App.jsx, src/icons.jsx, src/main.jsx, README.md
+YENİ DOSYALAR    : src/plans.js, src/info.js, src/Gallery.jsx, src/PlusInfo.jsx,
+                   src/History.jsx, src/history.js, src/Lab.jsx, src/Plans.jsx, src/plus.css
+
+NE EKLENDİ
+- Her elementte 3 görsel: 1. ücretsiz, 2. (kristal yapı) ve 3. (elektron bulutu) Plus.
+  Görseller veriden üretilen stilize çizimlerdir, fotoğraf değildir.
+- Tarihçe (ücretsiz): Lavoisier, Döbereiner, de Chancourtois, Newlands, Meyer,
+  Mendeleyev, Moseley, Seaborg ve güncel tablo; kim yaptı, açıklama, artıları ve eksikleri.
+- Karşılaştırma: ücretsiz 5, Plus 15 element.
+- Plus: keşfeden, ismin kökeni, kullanım alanları, animasyonlu karne ve zaman çizelgesi.
+- Premium: Lab menüsü; içinde yalnızca "Yakında" ve geliştirme notu vardır.
+
+ÖNEMLİ: Ödeme/üyelik sunucusu yoktur. Plan, cihazdaki localStorage'ta tutulur;
+kilitler tarayıcıdan aşılabilir. Gerçek üyelik için plan bilgisi sunucudan okunmalıdır.

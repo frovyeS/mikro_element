@@ -4,15 +4,23 @@
 
 ## Özellikler
 
-- Tablo, liste ve karşılaştırma görünümleri (mobilde alt sekme çubuğu, masaüstünde üst menü)
+- Tablo, liste, karşılaştırma, Tarihçe ve Laboratuvar görünümleri (mobilde alt sekme çubuğu, masaüstünde üst menü)
 - Arama: ad, sembol, atom numarası veya kategori (Türkçe karakterlerden bağımsız). `/` tuşu aramaya odaklanır
 - Renklendirme: kategori, elektron bloğu, fiziksel hâl, elektronegatiflik, atom kütlesi, erime noktası, yoğunluk
 - Kategori, blok ve hâl filtreleri
 - Element ayrıntısı: kütle, grup, periyot, erime/kaynama noktası, yoğunluk, elektronegatiflik, keşif yılı, elektron dizilimi ve Bohr modeli
-- En fazla 5 elementi yan yana karşılaştırma; CSV indirme ve panoya kopyalama
+- Ücretsiz planda 5, Plus planda 15 elementi yan yana karşılaştırma; CSV indirme ve panoya kopyalama
 - Açık, koyu ve sistem teması; °C / K / °F birimi; kompakt tablo (ayarlar menüsünden)
 - Klavye: ok tuşlarıyla tabloda gezinme, `Esc` ile kapatma
 - Çevrimdışı çalışabilir (hizmet çalışanı) ve ana ekrana eklenebilir
+
+## Planlar
+
+- **Ücretsiz:** tablo, liste, renk haritaları, her element için 1 görsel, Tarihçe (tarihî periyodik sistemler), 5 elemente kadar karşılaştırma.
+- **Plus:** her element için 3 görsel (örnek, kristal yapı, elektron bulutu), 15 elemente kadar karşılaştırma, zengin bilgi (keşfeden, ismin kökeni, kullanım alanları, animasyonlu karne).
+- **Premium:** Plus + Laboratuvar menüsü (yakında).
+
+Ödeme altyapısı yoktur; plan seçimi test amaçlıdır ve yalnızca cihazda saklanır (`src/plans.js`, `App.jsx` içindeki `plan` durumu).
 
 ## GitHub Pages yayını
 

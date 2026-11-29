@@ -21,7 +21,7 @@ export const PLANS=[
   ]},
   {key:'premium',name:'Premium',tag:'Her şey dahil',lead:'Plus ve sanal laboratuvar.',feats:[
     'Plus plandaki her şey',
-    'Laboratuvar menüsü (yakında)',
-    'Hedef bileşiği seç, talimatlarla güvenli sanal laboratuvarda üret',
+    'Sanal laboratuvar (beta): damıtma, kristallendirme, santrifüj',
+    'Görev tabanlı, güvenlik kurallı adım adım talimatlar ve puanlama',
   ]},
 ];

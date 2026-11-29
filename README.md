@@ -18,7 +18,7 @@
 
 - **Ücretsiz:** tablo, liste, renk haritaları, her element için 1 görsel, Tarihçe (tarihî periyodik sistemler), 5 elemente kadar karşılaştırma.
 - **Plus:** her element için 3 görsel (örnek, kristal yapı, elektron bulutu), 15 elemente kadar karşılaştırma, zengin bilgi (keşfeden, ismin kökeni, kullanım alanları, animasyonlu karne).
-- **Premium:** Plus + Laboratuvar menüsü (yakında).
+- **Premium:** Plus + Sanal Laboratuvar (beta): görev tabanlı, güvenlik kurallı simülasyon.
 
 Ödeme altyapısı yoktur; plan seçimi test amaçlıdır ve yalnızca cihazda saklanır (`src/plans.js`, `App.jsx` içindeki `plan` durumu).
 

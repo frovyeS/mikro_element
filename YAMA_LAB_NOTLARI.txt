@@ -1,0 +1,22 @@
+MIKRO ELEMENT - LAB YAMASI (Sanal Laboratuvar, beta)
+
+ÖNEMLİ: Bu yama, önceki "mikro_element_yama.zip" yamasının üstüne uygulanır. Önce o yama yüklü olmalıdır.
+
+KURULUM
+1) Bu ZIP'i çıkarın.
+2) src ve README.md dosyalarını depodaki aynı yollara yükleyin (aynı adlı dosyaların üzerine yazılır).
+3) Commit edin; GitHub Actions siteyi yeniden derler. Yeni bağımlılık yoktur.
+
+DEĞİŞEN : src/Lab.jsx, src/plans.js, src/plus.css, README.md
+YENİ    : src/LabSim.jsx (görev motoru ve sahneler), src/labdata.js (görevler)
+
+NE EKLENDİ (yalnızca Premium)
+- Güvenlik hazırlığı: önlük, gözlük, eldiven, saç ve takı, havalandırma, acil durum ekipmanı.
+  Eksikle "Hazırım" denirse puan düşer.
+- 3 görev: Saf su (damıtma, balon joje ve brülör), Bakır sülfat kristali, Saf sofra tuzu (santrifüj).
+- Her adımda doğru ve yanlış hamleler; yanlışta nedeni açıklanır. İpucu, puan ve yıldız sistemi.
+- Ekipman sahneleri: havalandırma, alev, kondenser, kaynama, santrifüj dönüşü, kristal oluşumu.
+- En iyi puan cihazda saklanır (localStorage).
+
+YENİ GÖREV EKLEMEK İÇİN: src/labdata.js içindeki MISSIONS listesine aynı biçimde bir kayıt eklemek yeterlidir.
+Not: Yalnızca zararsız bileşikler kullanılır. Simülasyon, gerçek ortamda uygulanabilecek işlem talimatı vermez.

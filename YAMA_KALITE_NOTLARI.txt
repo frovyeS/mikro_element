@@ -1,0 +1,31 @@
+MIKRO ELEMENT - 3D LAB KALITE YAMASI
+
+ÖNEMLİ: Bu yama, önceki dört yamanın üstüne uygulanır (yama, lab_yama, 3d_yama sırasıyla yüklü olmalı).
+
+KURULUM
+1) ZIP'i çıkarın, dosyaları depodaki aynı yollara yükleyin (aynı adlı dosyaların üzerine yazılır).
+2) Commit edin; site yeniden derlenir. package.json değişmedi.
+
+YENİ    : src/lab3d/audio.js
+DEĞİŞEN : src/Lab3D.jsx, src/lab3d.css, src/lab3d/world.js, src/lab3d/game.js
+
+GÖRSEL KALİTE
+- Cam: kenarlarda bakış açısına göre parlama ve saydamlık (şişe, joje, kondenser, behere).
+- Parlama (bloom): yalnızca alev gibi gerçekten parlak kaynaklarda. Yüksek kalitede açılır.
+- Grafik kalitesi: Düşük / Orta / Yüksek (piksel oranı, gölge çözünürlüğü, bloom). Telefonda varsayılan Orta.
+- Yeni detaylar: duvar saati (gerçek saat), havalandırma kanalı, sarı güvenlik çizgisi, kapı kolu, sol tezgâhta cam eşyalar, ayrıntılı önlük.
+- Hafif vinyet.
+
+SES (hepsi tarayıcıda üretilir, dosya yok)
+- Havalandırma uğultusu, alev, gaz kaçağı tıslaması, akan su, kaynama; tıklama, alma, yerleştirme, uyarı, görev tamamlama sesleri; adım sesi.
+
+KULLANIM RAHATLIĞI
+- Hedef işareti: sıradaki hedefi sarı işaretle ve metre cinsinden uzaklıkla gösterir. Ekran dışındaysa kenarda ok olur.
+- Kolay nişan: tam üstüne bakmak gerekmez; nişangâha yakın eşya seçilir. Seçilen eşyanın etrafında halka belirir.
+- Akıcı yürüme (ivmelenme), isteğe bağlı kafa sallanması, Shift ile koşma.
+- Ayarlar (menüde ve Esc ile duraklatınca): bakış hassasiyeti, görüş açısı, ses, kalite, hedef işaretleri, kafa sallanması. Kaydedilir.
+- G (veya göreve dokun): tüm adımların listesi.
+- Duraklatma ekranından "Baştan başla".
+- Telefon: ekranın sol yarısına dokunduğun yerde joystick belirir; sağ yarı bakış.
+
+NOT: 3D paket yaklaşık 165 KB (sıkıştırılmış); yalnızca Lab sekmesi açılınca yüklenir.

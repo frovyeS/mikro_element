@@ -23,12 +23,12 @@ export const STEPS=[
   {t:'Ellerini yıka',d:'Sağdaki lavaboda E’ye basılı tutarak ellerini yıka.',done:S=>S.washed},
 ];
 
-export function createGame(W,camera,emit){
+export function createGame(W,camera,emit,sfx=()=>{}){
   const S={ppe:{coat:0,goggles:0,gloves:0},vent:0,lit:0,gas:0,spark:0,leak:0,water:0,placed:{flask:0,cond:0,recv:0},
     liquid:0,L0:.33,stone:0,temp:22,boil:0,dist:0,score:100,log:[],step:0,speed:1,hand:null,holding:null,holdT:0,
     filledOK:0,emptied:0,washed:0,done:0,foam:0,foamT:0,dripping:0,noCool:0,g3:0,msg:null,aim:null,t0:performance.now(),tEnd:0};
   const seen={};let mid=0,pourT=0,lastJ='',acc=0;
-  const say=(text,kind='info')=>{S.msg={id:++mid,text,kind}};
+  const say=(text,kind='info')=>{S.msg={id:++mid,text,kind};if(kind==='bad')sfx('bad')};
   const pen=(key,pts,title,text)=>{
     if(!seen[key]){seen[key]=1;S.score=Math.max(0,S.score-pts);S.log.push({t:title,m:text,p:pts})}
     say(`${text}${seen[key]===1?` (−${pts} puan)`:''}`,'bad');
@@ -39,9 +39,9 @@ export function createGame(W,camera,emit){
   const stream=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,1,6),new THREE.MeshBasicMaterial({color:0x8cc4ff,transparent:true,opacity:.8}));stream.visible=false;scene.add(stream);
   const wp=new THREE.Vector3(),wq=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
 
-  const toHand=id=>{const it=items[id];camera.add(it);it.position.set(...HAND[id].p);it.rotation.set(...HAND[id].r);S.hand=id};
+  const toHand=id=>{sfx('pick');const it=items[id];camera.add(it);it.position.set(...HAND[id].p);it.rotation.set(...HAND[id].r);S.hand=id};
   const sendHome=id=>{const it=items[id];scene.add(it);it.position.copy(it.userData.home);it.rotation.copy(it.userData.homeRot);if(it.userData.ad)it.userData.ad.rotation.z=0;if(S.hand===id)S.hand=null;if(S.placed[id])S.placed[id]=0};
-  const putSlot=id=>{const sl=W.slots[id],it=items[id];scene.add(it);it.position.copy(sl.pos);it.rotation.copy(sl.rot);if(it.userData.ad)it.userData.ad.rotation.z=sl.adRot;S.placed[id]=1;S.hand=null};
+  const putSlot=id=>{sfx('place');const sl=W.slots[id],it=items[id];scene.add(it);it.position.copy(sl.pos);it.rotation.copy(sl.rot);if(it.userData.ad)it.userData.ad.rotation.z=sl.adRot;S.placed[id]=1;S.hand=null};
 
   function prompt(id){
     const h=S.hand;
@@ -74,16 +74,18 @@ export function createGame(W,camera,emit){
     if(id.startsWith('ppe:')){
       const k=id.slice(4);S.ppe[k]=1;W.ppe[k].visible=false;
       if(k==='gloves')W.hands.visible=true;
+      sfx('pick');
       say({coat:'Önlük giyildi.',goggles:'Gözlük takıldı.',gloves:'Eldiven giyildi.'}[k],'ok');return;
     }
-    if(id==='vent'){S.vent=S.vent?0:1;say(S.vent?'Havalandırma çalışıyor.':'Havalandırma kapandı.',S.vent?'ok':'info');return}
+    if(id==='vent'){sfx('click');S.vent=S.vent?0:1;say(S.vent?'Havalandırma çalışıyor.':'Havalandırma kapandı.',S.vent?'ok':'info');return}
     if(id==='tap'){
       if(S.water&&S.temp>45&&S.placed.flask)pen('cutwater',10,'Soğutma suyu','Düzenek hâlâ sıcakken soğutma suyu kesilmez. Soğumasını bekle.');
-      S.water=S.water?0:1;if(S.water&&!S.placed.cond)say('Su akıyor; kondenser bağlı değil.','info');else if(S.water)say('Soğutma suyu açıldı.','ok');return;
+      sfx('click');S.water=S.water?0:1;if(S.water&&!S.placed.cond)say('Su akıyor; kondenser bağlı değil.','info');else if(S.water)say('Soğutma suyu açıldı.','ok');return;
     }
     if(id==='sink')return; // basılı tutma ile
     if(id==='valve'){
       if(needPPE())return;
+      sfx('click');
       if(S.gas===0){
         if(!S.vent)pen('vent',8,'Havalandırma','Brülör çalıştırılırken çeker ocak/havalandırma açık olmalı.');
         if(S.spark>0){S.gas=1;S.lit=1;S.spark=0;if(S.hand==='lighter')sendHome('lighter');say('Brülör yandı. Çakmağı yerine bıraktın.','ok')}
@@ -138,7 +140,28 @@ export function createGame(W,camera,emit){
       if(p.hold){if(id==='item:flask'&&needPPE())return;S.holding=id;S.holdT=0;pourT=0}else act(id);
     },
     release(){if(S.holding==='item:flask'&&S.hand==='salt'&&pourT>0)endPour();S.holding=null;S.holdT=0},
-    drop(){if(S.hand)sendHome(S.hand)},
+    drop(){if(S.hand){sfx('place');sendHome(S.hand)}},
+    // Sıradaki görevin hedefi (yardımcı işaret için)
+    target(){
+      const s=S.step,h=S.hand;
+      switch(s){
+        case 0:{const m=['coat','goggles','gloves'].find(k=>!S.ppe[k]);return m?'ppe:'+m:null}
+        case 1:return'vent';
+        case 2:return h==='flask'?'slot:flask':h?null:'item:flask';
+        case 3:return h==='salt'?'item:flask':h?null:'item:salt';
+        case 4:return h==='stone'?'item:flask':h?null:'item:stone';
+        case 5:return h==='cond'?'slot:cond':h?null:'item:cond';
+        case 6:return h==='recv'?'slot:recv':h?null:'item:recv';
+        case 7:return'tap';
+        case 8:return S.gas>0?null:S.spark>0?'valve':h==='lighter'?'burner':h?null:'item:lighter';
+        case 9:return'valve';
+        case 10:return S.dist>=.6*S.L0?'valve':null;
+        case 11:return S.temp<40?'tap':null;
+        case 12:return h==='flask'?'waste':S.placed.cond?(h?null:'item:cond'):(h?null:'item:flask');
+        case 13:return'sink';
+      }
+      return null;
+    },
     toggleSpeed(){S.speed=S.speed===1?4:1;say(S.speed>1?'Zaman 4× hızlı.':'Zaman normal.','info')},
     update(dt){
       if(S.done)return;
@@ -172,7 +195,7 @@ export function createGame(W,camera,emit){
       // sıvı görselleri
       W.fl.set(S.liquid);W.rl.set(S.dist/.3*.7);
       // adımlar
-      while(STEPS[S.step]&&STEPS[S.step].done(S))S.step++;
+      const st0=S.step;while(STEPS[S.step]&&STEPS[S.step].done(S))S.step++;if(S.step>st0)sfx(S.step>=STEPS.length?'done':'ok');
       if(S.step>=STEPS.length){S.done=1;S.tEnd=performance.now();say('Görev tamamlandı!','ok')}
       // elde tutulan şişe eğilmesi ve dökülen sıvı
       const pouring=S.holding==='item:flask'&&S.hand==='salt';

@@ -4,7 +4,14 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 export const TOP=0.94; // merkez tezgâh yüzeyi
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:0,...o});
-const glassM=()=>new THREE.MeshPhysicalMaterial({color:0xd6ecff,transparent:true,opacity:.2,roughness:.03,metalness:0,envMapIntensity:1.8,side:THREE.DoubleSide,depthWrite:false});
+// Cam kenarlarında parlama: bakış açısına göre saydamlık ve ışık artar
+function fresnel(m,k=.6){
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',
+    `float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.4);diffuseColor.a=clamp(diffuseColor.a+fr*${k.toFixed(2)},0.0,1.0);outgoingLight+=vec3(fr*0.35);
+#include <opaque_fragment>`)};
+  m.customProgramCacheKey=()=>'fres'+k;return m;
+}
+const glassM=()=>fresnel(new THREE.MeshPhysicalMaterial({color:0xd6ecff,transparent:true,opacity:.14,roughness:.02,metalness:0,envMapIntensity:2.2,side:THREE.DoubleSide,depthWrite:false}));
 
 function canvasTex(w,h,draw){
   const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
@@ -74,7 +81,7 @@ export function buildWorld(renderer){
 
   // Oda
   const tile=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#c3cad2';g.fillRect(0,0,w,h);g.strokeStyle='#aab3bc';g.lineWidth=5;g.strokeRect(0,0,w,h)});
-  tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(10,8);
+  tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(10,8);tile.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,8),std(0xffffff,{map:tile,roughness:.55,metalness:0}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const wall=std(0xdde3e9,{roughness:.9}),teal=std(0x5f9f98,{roughness:.8});
@@ -120,7 +127,7 @@ export function buildWorld(renderer){
       const k=(i*7+row*3)%3,[r,h]=[[.05,.16],[.04,.22],[.06,.2]][k],x=1.15+i*.43+((i*13)%5)*.01;
       const g=new THREE.Group();g.position.set(x,y-.0,-3.85);scene.add(g);
       const amber=palette[(i+row*2)%palette.length];
-      mesh(bottleGeo[k],new THREE.MeshPhysicalMaterial({color:amber,transparent:true,opacity:amber===0xbfe0f0?.28:.62,roughness:.05,envMapIntensity:1.5,side:THREE.DoubleSide,depthWrite:false}),0,0,0,g);
+      mesh(bottleGeo[k],fresnel(new THREE.MeshPhysicalMaterial({color:amber,transparent:true,opacity:amber===0xbfe0f0?.2:.55,roughness:.04,envMapIntensity:1.8,side:THREE.DoubleSide,depthWrite:false}),.4),0,0,0,g);
       mesh(new THREE.CylinderGeometry(r*.88,r*.88,h*.5,16),std(amber,{transparent:true,opacity:.75,roughness:.1}),0,h*.28,0,g).castShadow=false;
       cyl(r*.42,r*.42,h*.07,std(i%2?0x1b4f9c:0x222831),0,h*1.0,0,g,12);
       const lab=new THREE.Mesh(new THREE.PlaneGeometry(r*1.5,h*.34),new THREE.MeshBasicMaterial({map:labelTex([names[n%names.length]],'#f6f4ec','#15181c',128,80)}));
@@ -151,6 +158,7 @@ export function buildWorld(renderer){
   const ppe={};
   const coat=new THREE.Group();coat.position.set(-4.9,1.55,1.75);scene.add(coat);
   box(.1,.8,.48,std(0xf7f9fb),0,0,0,coat);[-.3,.3].forEach(z=>box(.09,.55,.14,std(0xf0f3f6),0,-.12,z,coat));box(.05,.14,.2,std(0xdde3e8),0,.4,0,coat);
+  [-.15,.15].forEach(z=>box(.02,.14,.12,std(0xe9eef2),.055,-.22,z,coat));[-.05,.05].forEach(y=>box(.02,.03,.03,std(0x9aa5b0),.056,y,0,coat));box(.03,.08,.06,std(0x1565c0),.056,.12,-.16,coat);
   hit('ppe:coat',-4.82,1.55,1.75,.4);ppe.coat=coat;
   const gog=new THREE.Group();gog.position.set(-4.9,1.62,2.3);scene.add(gog);
   [-.07,.07].forEach(z=>{const l=mesh(new THREE.TorusGeometry(.05,.012,8,20),std(0x2a7de1),0,0,z,gog);l.rotation.y=Math.PI/2;
@@ -205,6 +213,7 @@ export function buildWorld(renderer){
   const fo=mesh(new THREE.ConeGeometry(.022,1,12).translate(0,.5,0),new THREE.MeshBasicMaterial({color:0xff8a1f,transparent:true,opacity:.85}),0,0,0,flame);
   const fi=mesh(new THREE.ConeGeometry(.012,.6,12).translate(0,.3,0),new THREE.MeshBasicMaterial({color:0x4aa3ff,transparent:true,opacity:.9}),0,0,0,flame);
   fo.castShadow=fi.castShadow=false;
+  fo.material.color.setRGB(2.6,1.1,.18);fi.material.color.setRGB(.6,1.3,2.6); // HDR: yalnızca alev parlar
   const flameLight=new THREE.PointLight(0xff9a3c,0,1.6,2);flameLight.position.y=.3;burner.add(flameLight);
   const spark=mesh(new THREE.ConeGeometry(.01,.045,8).translate(0,.022,0),new THREE.MeshBasicMaterial({color:0xffd34d}),0,.2,0,burner);spark.visible=false;spark.castShadow=false;
   hit('burner',FX,TOP+.2,FZ,.16);
@@ -267,7 +276,7 @@ export function buildWorld(renderer){
   // Şişeler
   const mkBottle=(id,home,color,liq,txt,h=.2,r=.05)=>{
     const g=mkItem(id,home);
-    mesh(lathe([[0,0],[r,0],[r,h*.62],[r*.55,h*.8],[r*.4,h*.84],[r*.4,h],[r*.44,h]],20),new THREE.MeshPhysicalMaterial({color,transparent:true,opacity:color===0xbfe0f0?.25:.5,roughness:.05,envMapIntensity:1.6,side:THREE.DoubleSide,depthWrite:false}),0,0,0,g).castShadow=false;
+    mesh(lathe([[0,0],[r,0],[r,h*.62],[r*.55,h*.8],[r*.4,h*.84],[r*.4,h],[r*.44,h]],20),fresnel(new THREE.MeshPhysicalMaterial({color,transparent:true,opacity:color===0xbfe0f0?.2:.5,roughness:.04,envMapIntensity:1.8,side:THREE.DoubleSide,depthWrite:false}),.4),0,0,0,g).castShadow=false;
     mesh(new THREE.CylinderGeometry(r*.9,r*.9,h*.52,20),std(liq,{transparent:true,opacity:.7,roughness:.1}),0,h*.28,0,g).castShadow=false;
     cyl(r*.46,r*.46,h*.08,std(0x1b4f9c),0,h*1.02,0,g,14);
     const lb=new THREE.Mesh(new THREE.PlaneGeometry(r*1.7,h*.36),new THREE.MeshBasicMaterial({map:labelTex(txt,'#f6f4ec','#15181c',192,120)}));lb.position.set(0,h*.34,r*.92);g.add(lb);
@@ -278,6 +287,26 @@ export function buildWorld(renderer){
   const lighter=mkItem('lighter',[1.3,TOP,-.35]);
   box(.028,.09,.014,std(0xe0a030,{roughness:.35}),0,.045,0,lighter);box(.02,.012,.012,metal,0,.095,0,lighter);
   hit('item:lighter',0,.05,0,.1,lighter);
+
+  // Ek detaylar: güvenlik çizgisi, duvar saati, havalandırma kanalı, kapı kolu, cam eşyalar
+  {
+    const ym=new THREE.MeshBasicMaterial({color:0xf2c230});
+    [[0,.9,4.7,.06],[0,-1.5,4.7,.06]].forEach(([x,z,w,d])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),ym);m.position.set(x,.005,z);scene.add(m)});
+    [-2.35,2.35].forEach(x=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.06,2.46).rotateX(-Math.PI/2),ym);m.position.set(x,.005,-.3);scene.add(m)});
+    const now=new Date(),ck=canvasTex(256,256,(g)=>{g.fillStyle='#f8f9fa';g.beginPath();g.arc(128,128,120,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=8;g.stroke();
+      for(let i=0;i<12;i++){const a=i*Math.PI/6;g.lineWidth=i%3?3:6;g.beginPath();g.moveTo(128+Math.sin(a)*100,128-Math.cos(a)*100);g.lineTo(128+Math.sin(a)*112,128-Math.cos(a)*112);g.stroke()}
+      const hand=(a,l,w)=>{g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(128,128);g.lineTo(128+Math.sin(a)*l,128-Math.cos(a)*l);g.stroke()};
+      hand(((now.getHours()%12)+now.getMinutes()/60)*Math.PI/6,60,9);hand(now.getMinutes()*Math.PI/30,90,6);});
+    const clock=new THREE.Mesh(new THREE.CircleGeometry(.2,32),new THREE.MeshBasicMaterial({map:ck}));clock.position.set(-.9,2.45,-3.97);scene.add(clock);
+    const duct=cyl(.17,.17,9.6,std(0xaab4be,{metalness:.5,roughness:.45}),0,2.8,-3.55,scene);duct.rotation.z=Math.PI/2;duct.castShadow=false;
+    [-3,0,3].forEach(x=>box(.4,.03,.4,std(0x7d8893),x,2.62,-3.55,scene).castShadow=false);
+    box(.04,.04,.18,metal,.4,1.05,3.9,scene);
+    const beaker=(x,z,h,r,c)=>{mesh(lathe([[0,0],[r,0],[r,h],[r*1.1,h*1.03]],20),glassM(),x,TOP,z,scene).castShadow=false;
+      if(c)mesh(new THREE.CylinderGeometry(r*.92,r*.92,h*.55,20),std(c,{transparent:true,opacity:.72,roughness:.1}),x,TOP+h*.29,z,scene).castShadow=false};
+    beaker(-4.4,-2.95,.1,.04,0x7ec4ff);beaker(-4.62,-2.9,.12,.05,0xf2d35c);beaker(-4.5,-2.7,.08,.035,null);
+    mesh(lathe([[0,0],[.019,0],[.019,.24],[.022,.243]],14),glassM(),-4.7,TOP,-2.65,scene).castShadow=false;
+    cyl(.016,.016,.13,std(0x6bd18a,{transparent:true,opacity:.7}),-4.7,TOP+.075,-2.65,scene,12).castShadow=false;
+  }
 
   // Eldiven (oyuncunun elleri)
   const hands=new THREE.Group();hands.visible=false;
@@ -308,5 +337,6 @@ export function buildWorld(renderer){
     }
   };
 
-  return{scene,colliders,hits,items,slots,fl,rl,upd,hands,ppe,hintPos:{},CR};
+  const hitById={};hits.forEach(h=>{hitById[h.userData.id]=h});
+  return{scene,sun,colliders,hits,hitById,items,slots,fl,rl,upd,hands,ppe,CR};
 }

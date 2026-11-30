@@ -1,0 +1,45 @@
+/* Sanal Laboratuvar 3D */
+.l3d{position:relative}
+.l3d--full{position:fixed;inset:0;z-index:90;background:#000}
+.l3d__view{position:relative;aspect-ratio:16/9;min-height:420px;border-radius:18px;overflow:hidden;background:#0d1117;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+.l3d--full .l3d__view{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;min-height:0}
+.l3d__host,.l3d__cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.l3d__cv{outline:0}
+.l3d__ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,rgba(24,38,56,.88),rgba(8,11,16,.96));overflow-y:auto}
+.l3d__menu h3{font-size:clamp(22px,3.4vw,32px);letter-spacing:-.02em}
+.l3d__sub{color:#9fb0c3;font-size:14px}
+.l3d__lead{max-width:520px;font-size:14.5px;line-height:1.55;color:#cfd8e3}
+.l3d__keys{list-style:none;padding:0;display:grid;gap:6px;font-size:13.5px;color:#cfd8e3}
+.l3d__keys b{display:inline-block;min-width:24px;padding:1px 7px;margin-right:4px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.l3d__go{height:46px;padding:0 24px;font-size:15px}
+.l3d__fine{font-size:11.5px;color:#7f90a4}
+.l3d__cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 1.5px rgba(0,0,0,.45);z-index:3;pointer-events:none;transition:all .12s}
+.l3d__cross[data-act]{width:16px;height:16px;margin:-8px 0 0 -8px;background:transparent;border:2px solid #ffd34d}
+.l3d__prompt{position:absolute;left:50%;top:calc(50% + 28px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:12px;background:rgba(10,14,20,.78);backdrop-filter:blur(6px);font-size:14px;white-space:nowrap;pointer-events:none}
+.l3d__prompt kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:#ffd34d;color:#222;font:700 13px/1 inherit}
+.l3d__bar{display:block;width:70px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.l3d__bar b{display:block;height:100%;background:#4cc2ff}
+.l3d__obj{position:absolute;left:12px;top:12px;z-index:3;max-width:min(360px,56%);padding:12px 14px;border-radius:14px;background:rgba(10,14,20,.72);backdrop-filter:blur(6px);display:grid;gap:3px;pointer-events:none}
+.l3d__obj .lhud__tag{justify-self:start}.l3d__n{position:absolute;right:14px;top:12px;font-size:12px;color:#9fb0c3}
+.l3d__obj b{font-size:17px;margin-top:4px}.l3d__obj p{font-size:13px;line-height:1.4;color:#cfd8e3}
+.l3d__top{position:absolute;right:12px;top:12px;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
+.l3d__top .lhud__ppe li{background:rgba(10,14,20,.7);border-color:rgba(255,255,255,.18);color:#8b9bb0}
+.l3d__top .lhud__ppe li[data-on]{background:rgba(31,157,85,.28);color:#7cf0ad;border-color:rgba(31,157,85,.6)}
+.l3d__top .lhud__score{background:rgba(10,14,20,.7);color:#fff}
+.l3d__top .btn--icon{background:rgba(10,14,20,.7);color:#fff;border-color:rgba(255,255,255,.18)}
+.l3d__temp{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;align-items:baseline;gap:8px;padding:9px 13px;border-radius:12px;background:rgba(10,14,20,.72);pointer-events:none}
+.l3d__temp b{font-size:20px;font-variant-numeric:tabular-nums}.l3d__temp small{color:#9fb0c3}.l3d__temp[data-boil] b{color:#ff8a4c}
+.l3d__hand{position:absolute;right:12px;bottom:12px;z-index:3;padding:8px 12px;border-radius:12px;background:rgba(10,14,20,.72);font-size:13px;pointer-events:none}.l3d__hand small{color:#9fb0c3}
+.l3d__warn{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;padding:9px 18px;border-radius:10px;background:#d62d2d;font-weight:700;font-size:14px;animation:lbglow .6s ease-in-out infinite alternate;pointer-events:none}
+.l3d__speed{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;padding:4px 12px;border-radius:999px;background:rgba(10,14,20,.72);font-size:13px;pointer-events:none}
+.l3d__toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:5;max-width:min(560px,86%);padding:11px 16px;border-radius:12px;font-size:14px;line-height:1.4;text-align:center;background:rgba(10,14,20,.86);pointer-events:none;animation:rise .25s ease both}
+.l3d__toast--ok{background:rgba(23,107,60,.92)}.l3d__toast--bad{background:rgba(192,52,58,.94)}
+.l3d__goggle{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s;box-shadow:inset 0 0 0 18px rgba(8,12,18,.55),inset 0 0 90px 30px rgba(8,12,18,.45);border-radius:36px}
+.l3d__goggle[data-on]{opacity:1}
+.l3d__joy{position:absolute;left:18px;bottom:22px;z-index:4;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.28)}
+.l3d__joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.3)}
+.l3d__look{position:absolute;right:0;top:25%;bottom:0;width:48%;z-index:3}
+.l3d__btns{position:absolute;right:16px;bottom:22px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.l3d__b{min-width:58px;height:46px;padding:0 14px;border-radius:23px;border:1.5px solid rgba(255,255,255,.35);background:rgba(10,14,20,.7);color:#fff;font-weight:600;font-size:14px}
+.l3d__b--e{width:74px;height:74px;border-radius:50%;background:rgba(255,211,77,.9);color:#222;font-size:24px;font-weight:800;border:0}
+.l3d__res .lres__st{font-size:34px}.l3d__res .lres__log{text-align:left;max-width:520px;color:#cfd8e3}.l3d__res h5{color:#9fb0c3}
+@media (max-width:760px){.l3d__view{aspect-ratio:auto;height:78vh;min-height:420px}.l3d__obj{right:100px;max-width:none;padding:9px 12px}.l3d__obj b{font-size:15px}.l3d__obj p{font-size:12px}.l3d__top{flex-direction:column;align-items:flex-end;max-width:none;gap:6px}.l3d__top .lhud__ppe{display:none}.l3d__temp{bottom:150px}.l3d__hand{bottom:112px;right:12px}}

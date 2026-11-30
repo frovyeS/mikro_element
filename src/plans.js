@@ -21,7 +21,7 @@ export const PLANS=[
   ]},
   {key:'premium',name:'Premium',tag:'Her şey dahil',lead:'Plus ve sanal laboratuvar.',feats:[
     'Plus plandaki her şey',
-    'Sanal laboratuvar (beta): damıtma, kristallendirme, santrifüj',
-    'Görev tabanlı, güvenlik kurallı adım adım talimatlar ve puanlama',
+    '3D sanal laboratuvar (beta): gez, cam malzemeleri eline al, düzeneği kendin kur',
+    'İlk görev: damıtma. Güvenlik kuralları, ateş ve cam ekipmanla gerçekçi etkileşim, puanlama',
   ]},
 ];

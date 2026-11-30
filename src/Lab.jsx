@@ -1,7 +1,8 @@
 // Laboratuvar (Premium) — görev tabanlı sanal laboratuvar (beta)
 import {Icon} from './icons.jsx';
 import {has} from './plans.js';
-import LabSim from './LabSim.jsx';
+import {lazy,Suspense} from 'react';
+const Lab3D=lazy(()=>import('./Lab3D.jsx'));
 
 const RULES=[
   'Yönlendirme olmadan hiçbir kimyasal karıştırılmaz.',
@@ -14,7 +15,7 @@ const RULES=[
   'Her işlem sonunda ekipman temizlenir ve eller yıkanır.',
 ];
 const NEXT=[
-  'Daha fazla görev ve zorluk seviyesi',
+  'Yeni görevler: kristallendirme ve santrifüj (bu odada)',
   'Tablodaki elementlerden bileşik hedefi seçme',
   'Sesli yönlendirme ve daha ayrıntılı ekipman animasyonları',
   'Rütbe sistemi ve görev geçmişi',
@@ -33,11 +34,11 @@ export default function Lab({plan,onUpgrade}){
       <div>
         <span className="soon soon--beta">Beta</span>
         <h2>Sanal Laboratuvar</h2>
-        <p>Elde etmek istediğin bileşiği seç; sistem sana laboratuvar kuralları çerçevesinde adım adım talimat verir. Önce güvenlik hazırlığı, sonra görev: yanlış bir hamle puanını düşürür ve nedeni açıklanır.</p>
+        <p>Laboratuvarda dolaş, cam malzemeleri eline al, düzeneği kendi ellerinle kur. Sistem sana laboratuvar kuralları çerçevesinde talimat verir; kurallara uymazsan puan kaybedersin.</p>
       </div>
     </section>
 
-    <LabSim/>
+    <Suspense fallback={<div className="card lab__load">3D laboratuvar yükleniyor…</div>}><Lab3D/></Suspense>
 
     <div className="lab__cols">
       <section className="card" aria-labelledby="lab-rules">

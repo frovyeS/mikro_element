@@ -1,0 +1,22 @@
+MIKRO ELEMENT - 3D LAB YAMASI (birinci şahıs sanal laboratuvar)
+
+ÖNEMLİ: Bu yama, önceki iki yamanın (mikro_element_yama.zip ve mikro_element_lab_yama.zip) üstüne uygulanır.
+
+KURULUM
+1) ZIP'i çıkarın, içindeki dosyaları depodaki aynı yollara yükleyin (aynı adlı dosyaların üzerine yazılır).
+2) package.json değişti: "three" bağımlılığı eklendi. GitHub Actions "npm install" çalıştırdığı için ek bir şey gerekmez.
+3) Commit edin; site yeniden derlenir. 3D kısım yalnızca Lab sekmesi açılınca yüklenir (ana sayfa yavaşlamaz).
+
+YENİ    : src/Lab3D.jsx, src/lab3d.css, src/lab3d/world.js (oda ve ekipman), src/lab3d/game.js (görev mantığı)
+DEĞİŞEN : package.json, src/Lab.jsx, src/plans.js, README.md
+ARTIK KULLANILMIYOR (silebilirsiniz): src/LabSim.jsx, src/labdata.js  (eski seçenekli sürüm)
+
+NASIL OYNANIR
+Bilgisayar: W A S D yürü, Shift koş, fare bak, E etkileşim (dökmek için basılı tut), Q bırak, T zamanı hızlandır, Esc duraklat.
+Telefon: sol joystick yürü, sağ tarafı sürükle bak, sarı E düğmesi, "Bırak", ⏩.
+GÖREV 1 (Saf su, damıtma): ekipmanı tak, havalandırmayı aç, balon jojeyi sehpaya koy, tuzlu su doldur, kaynama taşı at,
+kondenseri ve toplama kabını yerleştir, soğutma suyunu aç, çakmakla brülörü yak, alevi ayarla, damıtığı topla, soğut, boşalt, ellerini yıka.
+Kurallara uyulmazsa (gazı ateşten önce açmak, taşan joje, sıcak camı tutmak vb.) puan düşer.
+
+GEREKSİNİM: WebGL destekleyen güncel bir tarayıcı. Yeni görev eklemek için game.js içindeki STEPS ve world.js'e yeni ekipman eklenir.
+Not: Eğitim simülasyonudur; gerçek ortamda uygulanabilecek kimyasal işlem talimatı vermez.

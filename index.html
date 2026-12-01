@@ -20,10 +20,14 @@
         if (s.theme === 'light' || s.theme === 'dark') document.documentElement.setAttribute('data-theme', s.theme);
       } catch (e) {}
     </script>
-  </head>
+    <style>.planbtn{display:none!important}</style>
+</head>
   <body>
     <div id="root"></div>
     <noscript>Mikro Element çalışmak için JavaScript gerektirir.</noscript>
     <script type="module" src="/src/main.jsx"></script>
-  </body>
+  
+<script defer src="%BASE_URL%forevye-id.js" data-app-id="mikro-element" data-trigger-selector=".bar .brand"></script>
+<script defer src="%BASE_URL%forevye-subscriptions.js"></script>
+</body>
 </html>

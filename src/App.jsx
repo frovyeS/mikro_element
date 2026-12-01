@@ -218,6 +218,7 @@ export default function App(){
   const setView=v=>{setViewRaw(v);if(v!=='table'&&v!=='list')setSheet(false);window.scrollTo({top:0})};
   const maxCmp=limitFor(plan),isPlus=has(plan,'plus');
   const openPlans=()=>{setSettings(false);setPlansOpen(true)};
+  useEffect(()=>{const open=()=>openPlans();window.addEventListener('forevye-id:open-local-plans',open);return()=>window.removeEventListener('forevye-id:open-local-plans',open)},[]);
   const setPlan=p=>{
     setPlanRaw(p);setPlansOpen(false);
     setCompare(c=>c.slice(0,limitFor(p)));
